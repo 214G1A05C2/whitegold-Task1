@@ -248,6 +248,19 @@ The suite currently has **37 passing tests**. It covers phone normalization, val
 API-key failures, bad JSON, duplicate 409s, invalid filters, missing leads, invalid transitions, note appending
 and the notes limit, and successful create/list/get/patch flows.
 
+For an end-to-end check against a running instance (local or deployed), there is also a small smoke script. It
+creates one lead with a random phone number and exercises the main success and failure paths:
+
+```bash
+# macOS / Linux / Git Bash
+BASE_URL=http://localhost:3001 LEADS_API_KEY=your-key npm run smoke
+
+# Windows PowerShell
+$env:BASE_URL="http://localhost:3001"; $env:LEADS_API_KEY="your-key"; npm run smoke
+```
+
+It exits non-zero on the first unexpected status, so it is also useful in the live demo.
+
 ## Deployment
 
 1. Import the GitHub repo into Vercel.
