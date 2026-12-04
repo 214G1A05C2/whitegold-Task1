@@ -7,6 +7,7 @@ status pipeline. Built for the White & Gold AI Solutions Software Developer Asse
 - **GitHub:** https://github.com/214G1A05C2/whitegold-Task1
 - **Author:** Yasaswini · 214g1a05c2@srit.ac.in
 - **API key:** sent separately with the submission; it is deliberately not stored in this public repository.
+- **Video walkthrough:** link sent with the submission; the recording plan is in [DEMO.md](DEMO.md).
 
 ## Stack
 
