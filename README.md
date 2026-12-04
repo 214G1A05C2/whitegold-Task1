@@ -3,9 +3,10 @@
 A small REST API for a GTA real estate team to capture leads from multiple sources and work them through a
 status pipeline. Built for the White & Gold AI Solutions Software Developer Assessment (Task 1).
 
-- **Live API base URL:** _pending Vercel deployment_
+- **Live API base URL:** https://whitegold-task1-leads-api.vercel.app
 - **GitHub:** https://github.com/214G1A05C2/whitegold-Task1
 - **Author:** Yasaswini · 214g1a05c2@srit.ac.in
+- **API key:** sent separately with the submission; it is deliberately not stored in this public repository.
 
 ## Stack
 
@@ -68,7 +69,7 @@ Invalid transitions return **422** with the allowed next statuses.
 Set these first:
 
 ```bash
-BASE_URL="https://your-project.vercel.app"
+BASE_URL="https://whitegold-task1-leads-api.vercel.app"
 API_KEY="the-key-provided-with-the-submission"
 ```
 
@@ -261,12 +262,24 @@ $env:BASE_URL="http://localhost:3001"; $env:LEADS_API_KEY="your-key"; npm run sm
 
 It exits non-zero on the first unexpected status, so it is also useful in the live demo.
 
-## Deployment
+## Live deployment
+
+- **Base URL:** https://whitegold-task1-leads-api.vercel.app
+- **Root page:** https://whitegold-task1-leads-api.vercel.app (lists the endpoints)
+- **Vercel project:** `yasaswini-dashboard-s-projects/whitegold-task1-leads-api`
+- **Database:** Supabase project `white-gold-leads-api` (`us-east-1`), schema from [`supabase/schema.sql`](supabase/schema.sql)
+- **API key:** provided separately in the submission email. It is not committed to this public repository.
+- **Redeploy:** `npx vercel --prod` from the project root.
+
+The three environment variables (`SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY`, `LEADS_API_KEY`) are configured
+in Vercel for Production, Preview and Development. The Supabase service-role key is stored as a secret and is
+only read server-side. The deployment is live and will stay up for at least a week, as requested.
+
+### Deploying your own copy
 
 1. Import the GitHub repo into Vercel.
 2. Add `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY` and `LEADS_API_KEY` as Production environment variables.
 3. Deploy. Vercel builds with `next build`; no custom configuration is required.
-4. Keep the deployment live for at least a week, as requested.
 
 ## AI usage note
 
