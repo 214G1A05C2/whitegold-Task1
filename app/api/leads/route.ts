@@ -6,6 +6,7 @@ import { createLead, DuplicateLeadError, listLeads } from "@/lib/leads";
 import { createLeadSchema, listLeadsQuerySchema } from "@/lib/validation";
 
 export const dynamic = "force-dynamic";
+export const runtime = "nodejs";
 
 export async function POST(request: NextRequest) {
   const auth = requireApiKey(request);

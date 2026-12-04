@@ -35,8 +35,14 @@ database work happens. The key is compared on the server and is never exposed to
 | `budget` | number \| null | CAD, non-negative |
 | `looking_for` | string \| null | Free text, max 500 chars |
 | `status` | enum | Starts at `new`; see lifecycle below |
-| `notes` | string \| null | Append-only entries with timestamps |
+| `notes` | string \| null | Append-only entries with timestamps; 5,000 chars per note, 20,000 total |
 | `created_at`, `updated_at` | timestamps | Set by the database/API |
+
+### Messy input
+
+Real form submissions are not clean. Optional fields accept `null`, an omitted value, or a blank string
+(`""`), and all three are stored as `null`. `budget` also accepts a numeric string such as `"850000"`.
+`phone` accepts the common Canadian formats listed below and is always stored in one canonical form.
 
 ### Status lifecycle
 
@@ -155,6 +161,7 @@ Notes are stored as timestamped lines, so history is preserved:
 | `404` | Lead ID does not exist | `{ "error": { "code": "NOT_FOUND", ... } }` |
 | `409` | Duplicate phone number | `{ "error": { "code": "CONFLICT", "details": { "existingLeadId": "..." } } }` |
 | `422` | Invalid status transition | `{ "error": { "code": "UNPROCESSABLE_ENTITY", "details": { "from": "...", "to": "...", "allowed": [...] } } }` |
+| `422` | Notes have reached the 20,000 character limit | `{ "error": { "code": "UNPROCESSABLE_ENTITY", "details": { "limit": 20000 } } }` |
 | `500` | Unexpected server/database failure | `{ "error": { "code": "INTERNAL_SERVER_ERROR", ... } }` |
 
 ## Design decisions
@@ -237,9 +244,9 @@ npm run typecheck
 npm run build
 ```
 
-The suite currently has **30 passing tests**. It covers phone normalization, validation, status transitions,
-API-key failures, bad JSON, duplicate 409s, invalid filters, missing leads, invalid transitions, and successful
-create/list/get/patch flows.
+The suite currently has **37 passing tests**. It covers phone normalization, validation, status transitions,
+API-key failures, bad JSON, duplicate 409s, invalid filters, missing leads, invalid transitions, note appending
+and the notes limit, and successful create/list/get/patch flows.
 
 ## Deployment
 

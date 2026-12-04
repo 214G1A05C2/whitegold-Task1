@@ -4,6 +4,7 @@
 .env.*
 !.env.example
 .vercel
+supabase/.temp
 coverage
 *.tsbuildinfo
 npm-debug.log*

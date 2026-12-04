@@ -33,6 +33,33 @@ describe("createLeadSchema", () => {
     });
     expect(result.success).toBe(false);
   });
+
+  it("treats blank optional fields as null and accepts numeric budget strings", () => {
+    const parsed = createLeadSchema.parse({
+      name: "Jane",
+      phone: "4165550123",
+      email: "   ",
+      source: "website",
+      budget: "850000",
+      looking_for: "   ",
+      notes: "",
+    });
+
+    expect(parsed.email).toBeNull();
+    expect(parsed.budget).toBe(850000);
+    expect(parsed.looking_for).toBeNull();
+    expect(parsed.notes).toBeNull();
+  });
+
+  it("rejects a non-numeric budget string", () => {
+    const result = createLeadSchema.safeParse({
+      name: "Jane",
+      phone: "4165550123",
+      source: "website",
+      budget: "not-a-number",
+    });
+    expect(result.success).toBe(false);
+  });
 });
 
 describe("patchLeadSchema", () => {

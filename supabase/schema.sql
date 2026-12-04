@@ -20,7 +20,7 @@ create table if not exists public.leads (
   budget numeric(12,2) null check (budget is null or budget >= 0),
   looking_for text null check (looking_for is null or char_length(looking_for) <= 500),
   status text not null default 'new' check (status in ('new', 'contacted', 'qualified', 'closed_won', 'closed_lost')),
-  notes text null check (notes is null or char_length(notes) <= 5000),
+  notes text null check (notes is null or char_length(notes) <= 20000),
   created_at timestamptz not null default now(),
   updated_at timestamptz not null default now()
 );

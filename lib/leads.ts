@@ -1,3 +1,4 @@
+import { appendNote } from "./notes";
 import { getSupabaseAdmin } from "./supabase";
 import type { Lead, LeadListResult, LeadStatus } from "./types";
 import type { CreateLeadInput, ListLeadsQuery, PatchLeadInput } from "./validation";
@@ -29,13 +30,6 @@ export class NotFoundError extends Error {
 
 function nowIso() {
   return new Date().toISOString();
-}
-
-function appendNote(existing: string | null, note: string): string {
-  const stamp = nowIso();
-  const entry = `[${stamp}] ${note.trim()}`;
-  if (!existing || !existing.trim()) return entry;
-  return `${existing.trim()}\n${entry}`;
 }
 
 export async function createLead(input: CreateLeadInput): Promise<Lead> {

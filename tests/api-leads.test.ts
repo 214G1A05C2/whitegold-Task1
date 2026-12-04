@@ -26,6 +26,7 @@ import {
   NotFoundError,
   patchLead as patchLeadMock,
 } from "@/lib/leads";
+import { NotesLimitError } from "@/lib/notes";
 import type { Lead } from "@/lib/types";
 
 const API_KEY = "test-api-key";
@@ -238,6 +239,21 @@ describe("PATCH /api/leads/:id", () => {
     expect(response.status).toBe(422);
     const body = await response.json();
     expect(body.error.code).toBe("UNPROCESSABLE_ENTITY");
+  });
+
+  it("returns 422 when the notes limit is reached", async () => {
+    vi.mocked(patchLeadMock).mockRejectedValue(new NotesLimitError(20000));
+    const response = await patchLeadRoute(
+      makeRequest(`/api/leads/${VALID_ID}`, {
+        method: "PATCH",
+        body: JSON.stringify({ note: "One more note" }),
+      }),
+      context(),
+    );
+    expect(response.status).toBe(422);
+    const body = await response.json();
+    expect(body.error.code).toBe("UNPROCESSABLE_ENTITY");
+    expect(body.error.details.limit).toBe(20000);
   });
 
   it("returns 400 when no update fields are supplied", async () => {

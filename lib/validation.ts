@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { MAX_NOTES_LENGTH } from "./notes";
 import { LEAD_SOURCES, LEAD_STATUSES, type LeadSource, type LeadStatus } from "./types";
 import { normalizeCanadianPhone } from "./phone";
 
@@ -28,23 +29,39 @@ const phoneSchema = z
     return normalized;
   });
 
-const emailSchema = z
-  .string()
-  .trim()
-  .toLowerCase()
-  .email("email must be a valid email address")
-  .max(254, "email must be 254 characters or fewer")
-  .optional()
-  .nullable()
-  .transform((v) => (v === "" || v === undefined ? null : v));
+// Optional fields often arrive as empty strings from forms. Treat blank,
+// missing and null values the same way instead of rejecting an empty input.
+const emptyToNull = (value: unknown) =>
+  typeof value === "string" && value.trim() === "" ? null : value;
+
+const emailSchema = z.preprocess(
+  emptyToNull,
+  z
+    .string()
+    .trim()
+    .toLowerCase()
+    .email("email must be a valid email address")
+    .max(254, "email must be 254 characters or fewer")
+    .optional()
+    .nullable(),
+);
 
 const budgetSchema = z
-  .number()
-  .finite("budget must be a finite number")
-  .nonnegative("budget must be zero or greater")
-  .max(1_000_000_000, "budget is unreasonably large")
-  .optional()
-  .nullable()
+  .preprocess((value) => {
+    if (typeof value !== "string") return value;
+    const trimmed = value.trim();
+    if (trimmed === "") return null;
+    // Form submissions commonly send numbers as strings; accept them when
+    // they are actually numeric and let Zod reject anything else.
+    const parsed = Number(trimmed);
+    return Number.isNaN(parsed) ? value : parsed;
+  }, z
+    .number()
+    .finite("budget must be a finite number")
+    .nonnegative("budget must be zero or greater")
+    .max(1_000_000_000, "budget is unreasonably large")
+    .optional()
+    .nullable())
   .transform((v) => (v === undefined ? null : v));
 
 const lookingForSchema = z
@@ -62,7 +79,7 @@ const lookingForSchema = z
 const notesSchema = z
   .string()
   .trim()
-  .max(5000, "notes must be 5000 characters or fewer")
+  .max(MAX_NOTES_LENGTH, `notes must be ${MAX_NOTES_LENGTH} characters or fewer`)
   .optional()
   .nullable()
   .transform((v) => {
